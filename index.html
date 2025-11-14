@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évaluation KIRAPP - Questionnaire Étudiant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        .form-content {
+            padding: 40px 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 22px;
+            color: #667eea;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .question {
+            margin-bottom: 25px;
+        }
+
+        .question-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .required {
+            color: #e74c3c;
+            margin-left: 4px;
+        }
+
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-option, .checkbox-option {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .radio-option:hover, .checkbox-option:hover {
+            background: #f8f9ff;
+        }
+
+        input[type="radio"], input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        input[type="text"], input[type="email"], textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="email"]:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .scale-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .scale-option {
+            flex: 1;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .scale-option input[type="radio"] {
+            display: none;
+        }
+
+        .scale-option label {
+            display: block;
+            padding: 12px 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .scale-option input[type="radio"]:checked + label {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .scale-option label:hover {
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .error-message {
+            display: none;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .info-box {
+            background: #f8f9ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .form-content {
+                padding: 30px 20px;
+            }
+
+            .scale-group {
+                gap: 5px;
+            }
+
+            .scale-option {
+                min-width: 35px;
+            }
+
+            .scale-option label {
+                padding: 10px 5px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📱 Évaluation KIRAPP</h1>
+        <p>Votre avis compte pour améliorer l'ENT de l'IFRI-UAC</p>
+        <p style="margin-top: 10px; font-size: 14px;">⏱️ Temps estimé : 8-10 minutes</p>
+    </div>
+
+    <div class="form-content">
+        <div class="info-box">
+            <strong>🔒 Confidentialité garantie</strong><br>
+            Vos réponses sont anonymes et serviront uniquement à améliorer KIRAPP. Soyez honnête dans vos retours !
+        </div>
+
+        <form id="kirappForm">
+            <!-- SECTION 1 -->
+            <div class="section">
+                <h2 class="section-title">📋 Informations générales</h2>
+
+                <div class="question">
+                    <label class="question-label">1. Votre niveau d'études <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="niveau" value="Licence 1" required> Licence 1</label>
+                        <label class="radio-option"><input type="radio" name="niveau" value="Licence 2"> Licence 2</label>
+                        <label class="radio-option"><input type="radio" name="niveau" value="Licence 3"> Licence 3</label>
+                        <label class="radio-option"><input type="radio" name="niveau" value="Master 1"> Master 1</label>
+                        <label class="radio-option"><input type="radio" name="niveau" value="Master 2"> Master 2</label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">2. Votre spécialité <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="specialite" value="Génie Logiciel" required> Génie Logiciel</label>
+                        <label class="radio-option"><input type="radio" name="specialite" value="Sécurité Informatique"> Sécurité Informatique</label>
+                        <label class="radio-option"><input type="radio" name="specialite" value="Internet et Multimédia"> Internet et Multimédia</label>
+                        <label class="radio-option"><input type="radio" name="specialite" value="Systèmes Embarqués"> Systèmes Embarqués</label>
+                        <label class="radio-option"><input type="radio" name="specialite" value="Intelligence Artificielle"> Intelligence Artificielle</label>
+                        <label class="radio-option"><input type="radio" name="specialite" value="SIRI"> SIRI</label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">3. Sur quel appareil avez-vous testé KIRAPP ? <span class="required">*</span></label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-option"><input type="checkbox" name="appareil" value="Android"> Smartphone Android</label>
+                        <label class="checkbox-option"><input type="checkbox" name="appareil" value="iOS"> Smartphone iOS</label>
+                        <label class="checkbox-option"><input type="checkbox" name="appareil" value="Tablette"> Tablette</label>
+                        <label class="checkbox-option"><input type="checkbox" name="appareil" value="Ordinateur"> Ordinateur</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2 -->
+            <div class="section">
+                <h2 class="section-title">👀 Première impression</h2>
+
+                <div class="question">
+                    <label class="question-label">4. Première prise en main de KIRAPP <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="prise_en_main" value="Très facile" required> ⭐⭐⭐⭐⭐ Très facile</label>
+                        <label class="radio-option"><input type="radio" name="prise_en_main" value="Facile"> ⭐⭐⭐⭐ Facile</label>
+                        <label class="radio-option"><input type="radio" name="prise_en_main" value="Moyen"> ⭐⭐⭐ Moyen</label>
+                        <label class="radio-option"><input type="radio" name="prise_en_main" value="Difficile"> ⭐⭐ Difficile</label>
+                        <label class="radio-option"><input type="radio" name="prise_en_main" value="Très difficile"> ⭐ Très difficile</label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">5. L'interface est-elle claire et intuitive ? <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="interface" value="Oui totalement" required> Oui, totalement</label>
+                        <label class="radio-option"><input type="radio" name="interface" value="Plutôt oui"> Plutôt oui</label>
+                        <label class="radio-option"><input type="radio" name="interface" value="Neutre"> Neutre</label>
+                        <label class="radio-option"><input type="radio" name="interface" value="Plutôt non"> Plutôt non</label>
+                        <label class="radio-option"><input type="radio" name="interface" value="Non pas du tout"> Non, pas du tout</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3 -->
+            <div class="section">
+                <h2 class="section-title">⚙️ Fonctionnalités testées</h2>
+
+                <div class="question">
+                    <label class="question-label">6. Quelles fonctionnalités avez-vous testées ?</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-option"><input type="checkbox" name="fonctions" value="Résultats"> Consultation des résultats (eRésultat)</label>
+                        <label class="checkbox-option"><input type="checkbox" name="fonctions" value="Emploi du temps"> Gestion de l'emploi du temps</label>
+                        <label class="checkbox-option"><input type="checkbox" name="fonctions" value="Annonces"> Consultation des annonces</label>
+                        <label class="checkbox-option"><input type="checkbox" name="fonctions" value="Crédits LMD"> Suivi des crédits LMD</label>
+                        <label class="checkbox-option"><input type="checkbox" name="fonctions" value="Ressources"> Accès aux ressources pédagogiques</label>
+                        <label class="checkbox-option"><input type="checkbox" name="fonctions" value="Admin"> Demandes administratives</label>
+                        <label class="checkbox-option"><input type="checkbox" name="fonctions" value="Hors ligne"> Mode hors connexion</label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">7. Quelle fonctionnalité trouvez-vous la PLUS utile ?</label>
+                    <textarea name="fonction_plus_utile" placeholder="Expliquez pourquoi cette fonctionnalité est importante pour vous..."></textarea>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">8. Quelles fonctionnalités manquent selon vous ?</label>
+                    <textarea name="fonctions_manquantes" placeholder="Décrivez les fonctionnalités que vous aimeriez voir dans KIRAPP..."></textarea>
+                </div>
+            </div>
+
+            <!-- SECTION 4 -->
+            <div class="section">
+                <h2 class="section-title">🎯 Besoin réel et utilité</h2>
+
+                <div class="question">
+                    <label class="question-label">9. KIRAPP répond-il à un RÉEL BESOIN pour vous ? <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="besoin_reel" value="Oui totalement" required> Oui, totalement</label>
+                        <label class="radio-option"><input type="radio" name="besoin_reel" value="Plutôt oui"> Plutôt oui</label>
+                        <label class="radio-option"><input type="radio" name="besoin_reel" value="Neutre"> Neutre</label>
+                        <label class="radio-option"><input type="radio" name="besoin_reel" value="Plutôt non"> Plutôt non</label>
+                        <label class="radio-option"><input type="radio" name="besoin_reel" value="Non pas du tout"> Non, pas du tout</label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">10. Expliquez pourquoi (ou pourquoi pas) <span class="required">*</span></label>
+                    <textarea name="besoin_explication" required placeholder="Soyez précis : quels problèmes KIRAPP résout-il dans votre quotidien d'étudiant à l'IFRI ?"></textarea>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">11. Utiliseriez-vous KIRAPP quotidiennement s'il était officiel ? <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="usage_quotidien" value="Oui certainement" required> Oui, certainement</label>
+                        <label class="radio-option"><input type="radio" name="usage_quotidien" value="Probablement oui"> Probablement oui</label>
+                        <label class="radio-option"><input type="radio" name="usage_quotidien" value="Peut-être"> Peut-être</label>
+                        <label class="radio-option"><input type="radio" name="usage_quotidien" value="Probablement non"> Probablement non</label>
+                        <label class="radio-option"><input type="radio" name="usage_quotidien" value="Non certainement pas"> Non, certainement pas</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 5 -->
+            <div class="section">
+                <h2 class="section-title">🔄 Comparaison avec l'existant</h2>
+
+                <div class="question">
+                    <label class="question-label">12. Connaissez-vous et utilisez-vous l'ENT existant de l'IFRI ? <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="ent_existant" value="Oui régulièrement" required> Oui, régulièrement</label>
+                        <label class="radio-option"><input type="radio" name="ent_existant" value="Oui occasionnellement"> Oui, occasionnellement</label>
+                        <label class="radio-option"><input type="radio" name="ent_existant" value="Rarement"> Rarement</label>
+                        <label class="radio-option"><input type="radio" name="ent_existant" value="Non jamais"> Non, jamais</label>
+                        <label class="radio-option"><input type="radio" name="ent_existant" value="Ne savais pas"> Je ne savais pas qu'il existait</label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">13. Par rapport aux outils actuels (ENT, eRésultat, affichages), quels sont les AVANTAGES de KIRAPP ?</label>
+                    <textarea name="avantages_kirapp" placeholder="Qu'est-ce qui est mieux dans KIRAPP ?"></textarea>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">14. Quels sont les INCONVÉNIENTS de KIRAPP ?</label>
+                    <textarea name="inconvenients_kirapp" placeholder="Qu'est-ce qui est moins bien ou manque par rapport à l'existant ?"></textarea>
+                </div>
+            </div>
+
+            <!-- SECTION 6 -->
+            <div class="section">
+                <h2 class="section-title">⚡ Performance et technique</h2>
+
+                <div class="question">
+                    <label class="question-label">15. Vitesse de l'application</label>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="vitesse" value="Très rapide"> ⚡ Très rapide</label>
+                        <label class="radio-option"><input type="radio" name="vitesse" value="Rapide"> 🚀 Rapide</label>
+                        <label class="radio-option"><input type="radio" name="vitesse" value="Acceptable"> ✅ Acceptable</label>
+                        <label class="radio-option"><input type="radio" name="vitesse" value="Lente"> 🐌 Lente</label>
+                        <label class="radio-option"><input type="radio" name="vitesse" value="Très lente"> 🐢 Très lente</label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">16. Avez-vous rencontré des bugs ou plantages ?</label>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="bugs" value="Oui fréquemment"> Oui, fréquemment</label>
+                        <label class="radio-option"><input type="radio" name="bugs" value="Oui occasionnellement"> Oui, occasionnellement</label>
+                        <label class="radio-option"><input type="radio" name="bugs" value="Rarement"> Rarement</label>
+                        <label class="radio-option"><input type="radio" name="bugs" value="Non jamais"> Non, jamais</label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">17. Si oui, décrivez les problèmes rencontrés</label>
+                    <textarea name="bugs_description" placeholder="Décrivez les bugs, plantages ou dysfonctionnements..."></textarea>
+                </div>
+            </div>
+
+            <!-- SECTION 7 -->
+            <div class="section">
+                <h2 class="section-title">⭐ Satisfaction globale</h2>
+
+                <div class="question">
+                    <label class="question-label">18. Évaluez votre satisfaction globale (1 = Très insatisfait, 10 = Très satisfait) <span class="required">*</span></label>
+                    <div class="scale-group">
+                        <div class="scale-option">
+                            <input type="radio" name="satisfaction" value="1" id="sat1" required>
+                            <label for="sat1">1</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="satisfaction" value="2" id="sat2">
+                            <label for="sat2">2</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="satisfaction" value="3" id="sat3">
+                            <label for="sat3">3</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="satisfaction" value="4" id="sat4">
+                            <label for="sat4">4</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="satisfaction" value="5" id="sat5">
+                            <label for="sat5">5</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="satisfaction" value="6" id="sat6">
+                            <label for="sat6">6</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="satisfaction" value="7" id="sat7">
+                            <label for="sat7">7</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="satisfaction" value="8" id="sat8">
+                            <label for="sat8">8</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="satisfaction" value="9" id="sat9">
+                            <label for="sat9">9</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="satisfaction" value="10" id="sat10">
+                            <label for="sat10">10</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">19. Recommanderiez-vous KIRAPP à d'autres étudiants ? <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="recommandation" value="Oui sans hésitation" required> 👍 Oui, sans hésitation</label>
+                        <label class="radio-option"><input type="radio" name="recommandation" value="Probablement oui"> Probablement oui</label>
+                        <label class="radio-option"><input type="radio" name="recommandation" value="Peut-être"> Peut-être</label>
+                        <label class="radio-option"><input type="radio" name="recommandation" value="Probablement non"> Probablement non</label>
+                        <label class="radio-option"><input type="radio" name="recommandation" value="Non certainement pas"> 👎 Non, certainement pas</label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">20. Ce qui vous a le PLUS plu</label>
+                    <textarea name="plus_plu" placeholder="Qu'avez-vous vraiment apprécié dans KIRAPP ?"></textarea>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">21. Ce qui vous a le MOINS plu</label>
+                    <textarea name="moins_plu" placeholder="Qu'est-ce qui vous a déçu ou frustré ?"></textarea>
+                </div>
+            </div>
+
+            <!-- SECTION 8 -->
+            <div class="section">
+                <h2 class="section-title">💡 Suggestions et améliorations</h2>
+
+                <div class="question">
+                    <label class="question-label">22. Si vous pouviez changer UNE chose dans KIRAPP, ce serait quoi ?</label>
+                    <textarea name="une_chose" placeholder="La chose la plus importante à améliorer selon vous..."></textarea>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">23. Vos suggestions pour améliorer KIRAPP</label>
+                    <textarea name="suggestions" placeholder="Toutes vos idées sont les bienvenues !"></textarea>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">24. Nouvelles fonctionnalités souhaitées</label>
+                    <textarea name="nouvelles_fonctions" placeholder="Quelles fonctionnalités aimeriez-vous voir ajoutées ?"></textarea>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">25. Commentaires supplémentaires</label>
+                    <textarea name="commentaires" placeholder="Tout ce que vous voulez ajouter..."></textarea>
+                </div>
+            </div>
+
+            <!-- SECTION 9 -->
+            <div class="section">
+                <h2 class="section-title">📧 Contact (optionnel)</h2>
+
+                <div class="question">
+                    <label class="question-label">26. Accepteriez-vous d'être recontacté pour des tests futurs ?</label>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="recontact" value="Oui"> Oui</label>
+                        <label class="radio-option"><input type="radio" name="recontact" value="Non"> Non</label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <label class="question-label">27. Votre email (optionnel si vous acceptez d'être recontacté)</label>
+                    <input type="email" name="email" placeholder="votre.email@example.com">
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">📤 Envoyer mes réponses</button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px;">Envoi en cours...</p>
+            </div>
+
+            <div class="success-message" id="successMsg">
+                ✅ Merci infiniment ! Vos réponses ont été enregistrées avec succès.<br>
+                Votre contribution est précieuse pour améliorer KIRAPP ! 🙏
+            </div>
+
+            <div class="error-message" id="errorMsg">
+                ❌ Une erreur s'est produite. Veuillez réessayer ou contactez l'administrateur.
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyUHGnqf1s8ZFDnchlEPtNgtQlFC-VZ5xmLdwyMJhjvuCuni071V2ySQZR1d8vjxpDg/exec';
+
+    document.getElementById('kirappForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const successMsg = document.getElementById('successMsg');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // Désactiver le bouton et afficher le chargement
+        submitBtn.disabled = true;
+        loading.style.display = 'block';
+        successMsg.style.display = 'none';
+        errorMsg.style.display = 'none';
+
+        // Récupération des données du formulaire
+        const formData = new FormData(this);
+        const data = {
+            timestamp: new Date().toISOString()
+        };
+
+        // Conversion des données en objet
+        for (let [key, value] of formData.entries()) {
+            if (data[key]) {
+                // Si la clé existe déjà, c'est un checkbox multiple
+                if (Array.isArray(data[key])) {
+                    data[key].push(value);
+                } else {
+                    data[key] = [data[key], value];
+                }
+            } else {
+                data[key] = value;
+            }
+        }
+
+        // Conversion des arrays en strings pour Google Sheets
+        for (let key in data) {
+            if (Array.isArray(data[key])) {
+                data[key] = data[key].join(', ');
+            }
+        }
+
+        try {
+            // Envoi vers Google Sheets
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+
+            // Afficher le succès
+            loading.style.display = 'none';
+            successMsg.style.display = 'block';
+
+            // Scroll vers le message
+            successMsg.scrollIntoView({ behavior: 'smooth' });
+
+            // Réinitialiser le formulaire après 2 secondes
+            setTimeout(() => {
+                this.reset();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                submitBtn.disabled = false;
+            }, 3000);
+
+        } catch (error) {
+            console.error('Erreur:', error);
+            loading.style.display = 'none';
+            errorMsg.style.display = 'block';
+            submitBtn.disabled = false;
+            errorMsg.scrollIntoView({ behavior: 'smooth' });
+        }
+    });
+</script>
